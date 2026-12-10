@@ -6,3 +6,5 @@ playwright/.cache/
 auth-failure.png
 auth-failure.html
 storageState.json
+auth-diagnostics/
+auth-failure-attempt-*

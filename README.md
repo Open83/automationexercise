@@ -1,3 +1,5 @@
+[![Playwright Test Suite](https://github.com/Open83/automationexercise/actions/workflows/playwright.yml/badge.svg)](https://github.com/Open83/automationexercise/actions/workflows/playwright.yml)
+
 # Automation Exercise – Playwright Test Suite
 
 Automated end-to-end and API regression test suite for [Automation Exercise](https://automationexercise.com/), a public practice e-commerce application.
@@ -6,15 +8,9 @@ This project is built as a QA automation portfolio project to demonstrate struct
 
 ## Test Execution Status
 
-**Latest verified local execution:**
+**26 tests** (API and UI), Chromium, Playwright Test, **retries 0**.
 
-- **26 tests passed**
-- **0 failed**
-- **0 flaky**
-- **0 skipped**
-- **Browser:** Chromium
-- **Execution:** Playwright Test
-- **Workers:** 1
+Eight consecutive local full runs with retries off (2026-12-10): 6 runs passed 26/26 and 2 runs had 1 and 3 failures. Every one of those failures coincided with the demo site itself answering HTTP 503 ("This website is under heavy load (queue full)") or not answering at all, not with a test defect. The three runs with `--workers=1` all passed 26/26. Failed tests attach the site's 5xx responses (`site-5xx-responses`) so the cause is visible in the report.
 
 The suite includes UI and API coverage across account, authentication, products, cart, checkout, and login/signup scenarios.
 
@@ -154,7 +150,13 @@ For debugging a specific test, Playwright traces, screenshots, and videos can be
 
 ## CI/CD
 
-The project includes a GitHub Actions workflow for automated Playwright test execution.
+The project includes a GitHub Actions workflow (`.github/workflows/playwright.yml`) for automated Playwright test execution.
+
+- **Triggers:** every push and pull request to `main`, a weekly scheduled run (Mondays 06:30 UTC), and manual runs (`workflow_dispatch`).
+- **Retries: 0.** `playwright.config.js` sets `retries: 0` and CI passes no `--retries` flag, so local and CI behave the same. A failing test is reported as failed, never as "flaky passed".
+- **Public demo site:** the suite runs against https://automationexercise.com, a third-party practice site that is outside this project's control. Its content, ads, response times and availability can change at any time, and it can respond with errors such as "under heavy load (queue full)". A red run can therefore mean the site changed or was unavailable, not only that the application regressed. Check the failure screenshot and trace before concluding which.
+- **Test isolation:** UI tests block third-party ad networks (full-screen Google ad overlays otherwise intercept clicks), and checkout tests run one at a time because they share one authenticated account whose cart is stored server-side.
+- **Secrets:** the workflow needs the repository secrets `USERNAME` and `PASSWORD` (an existing account on the demo site) for the login-dependent tests.
 
 [View GitHub Actions](https://github.com/Open83/automationexercise/actions)
 
