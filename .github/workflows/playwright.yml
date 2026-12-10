@@ -11,6 +11,13 @@ on:
       - main
       - master
 
+  # Manual run from the Actions tab
+  workflow_dispatch:
+
+  # Weekly run, Mondays 06:30 UTC, to catch drift on the public demo site
+  schedule:
+    - cron: '30 6 * * 1'
+
 
 jobs:
 

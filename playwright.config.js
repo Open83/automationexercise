@@ -6,11 +6,11 @@ export default defineConfig({
   timeout: 60000,
    globalSetup: './tests/global-setup.js', 
   fullyParallel: true,
-  retries: 1,
+  retries: 0, // no retries locally or in CI: a failure must show as a failure, not a flaky pass
   reporter: [['html', { open: 'never' }], ['list']],
   use: {
     baseURL: 'https://automationexercise.com',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },

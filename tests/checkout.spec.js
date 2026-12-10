@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures/ui.fixture.js';
 
 import { ProductsPage } from '../pages/ProductsPage.js';
 import { CartPage } from '../pages/CartPage.js';
@@ -19,6 +19,13 @@ test.use({
 // ==================================================
 
 test.describe('Checkout', () => {
+
+  // Every test here uses the same pre-authenticated account (storageState), and a
+  // user's cart lives on the server. With fullyParallel, two tests can land in
+  // different workers against the same cart: one test's beforeEach empties the cart
+  // while the other is mid-checkout, and a placed order empties the cart for both.
+  // Run this file's tests one after another in a single worker.
+  test.describe.configure({ mode: 'default' });
 
   // ==================================================
   // BEFORE EACH TEST
@@ -72,27 +79,31 @@ test.describe('Checkout', () => {
     // CLEAR EXISTING CART
     // --------------------------------------------------
 
-    if (await cartTable.count() > 0) {
+    // The cart page shows either the cart table or an "empty cart" section.
+    // Wait for one of them so the row count below is read from a loaded page.
+    await expect(
+      cartTable.or(page.locator('#empty_cart:visible'))
+    ).toBeVisible({
+      timeout: 20000
+    });
 
-      while (await cartProductRows.count() > 0) {
+    let remainingRows = await cartProductRows.count();
 
-        const productRow =
-          cartProductRows.first();
+    while (remainingRows > 0) {
 
-        const deleteButton =
-          productRow.locator(
-            '.cart_quantity_delete'
-          );
+      await cartProductRows
+        .first()
+        .locator('.cart_quantity_delete')
+        .click();
 
-        await deleteButton.click();
+      // Web-first assertion: the row count must really drop by one.
+      remainingRows -= 1;
 
-        await expect(
-          productRow
-        ).toHaveCount(0, {
-          timeout: 10000
-        }).catch(() => {});
-      }
-
+      await expect(
+        cartProductRows
+      ).toHaveCount(remainingRows, {
+        timeout: 15000
+      });
     }
 
 
